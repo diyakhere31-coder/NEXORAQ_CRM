@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NEXORAQ</title>
+</head>
+<body>
+
+<script>
+  const session = JSON.parse(localStorage.getItem("session"));
+
+  if (!session) {
+    window.location.href = "login.html";
+  } else if (Date.now() > session.expiresAt) {
+    localStorage.removeItem("session");
+    window.location.href = "login.html";
+  } else {
+    window.location.href = "dashboard.html";
+  }
+</script>
+
+</body>
+</html>

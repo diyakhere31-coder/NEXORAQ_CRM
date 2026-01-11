@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NEXORAQ | Activities</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+<!-- ===== NAVBAR ===== -->
+<nav class="bg-white shadow px-6 py-4 flex justify-between items-center">
+  <div class="text-xl font-bold text-indigo-600">NEXORAQ</div>
+  <div class="flex gap-6 font-medium">
+    <a href="dashboard.html" class="hover:text-indigo-600">Dashboard</a>
+    <a href="leads.html" class="hover:text-indigo-600">Leads</a>
+    <a href="activities.html" class="text-indigo-600 font-semibold">Activities</a>
+  </div>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<main class="flex-1 p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- HEADER -->
+    <div class="flex flex-wrap justify-between items-center gap-4">
+      <h2 class="text-2xl font-bold text-gray-800">Activity Center</h2>
+
+      <div class="flex gap-3">
+        <input
+          type="text"
+          id="searchActivity"
+          placeholder="Search by lead or note..."
+          class="border px-4 py-2 rounded-lg focus:ring-2 focus:ring-indigo-500"
+        />
+        <button
+          onclick="exportActivities()"
+          class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="bg-white shadow rounded-lg overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 text-left">
+          <tr>
+            <th class="px-4 py-3">Lead</th>
+            <th class="px-4 py-3">Type</th>
+            <th class="px-4 py-3">Note</th>
+            <th class="px-4 py-3">Next Follow-Up</th>
+            <th class="px-4 py-3">Date</th>
+          </tr>
+        </thead>
+
+        <tbody
+          id="activityTable"
+          class="divide-y text-sm text-gray-700">
+          <!-- JS injects rows -->
+        </tbody>
+      </table>
+
+      <!-- EMPTY STATE -->
+      <div
+        id="emptyState"
+        class="hidden text-center py-10 text-gray-500">
+        No activities found 📭
+      </div>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="flex justify-center gap-2 pt-4" id="pagination"></div>
+
+  </div>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="bg-white border-t py-4 text-center text-sm text-gray-500">
+  © 2026 NEXORAQ CRM · Activities Module
+</footer>
+
+<!-- ===== EXISTING SCRIPTS (UNCHANGED) ===== -->
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/activities-page.js"></script>
+
+<!-- ===== SAFE ENHANCEMENTS (NON-BREAKING) ===== -->
+<script>
+/* ========= 1️⃣ TYPE BADGES ========= */
+document.addEventListener("DOMContentLoaded", () => {
+  const observer = new MutationObserver(() => {
+    document.querySelectorAll("#activityTable tr").forEach(row => {
+      const typeCell = row.children[1];
+      if (!typeCell || typeCell.dataset.badge) return;
+
+      const type = typeCell.innerText;
+      const colors = {
+        Call: "bg-blue-100 text-blue-700",
+        Email: "bg-green-100 text-green-700",
+        Meeting: "bg-purple-100 text-purple-700"
+      };
+
+      typeCell.innerHTML =
+        `<span class="px-2 py-1 rounded text-xs font-semibold ${colors[type] || 'bg-gray-100'}">
+          ${type}
+        </span>`;
+      typeCell.dataset.badge = "1";
+    });
+
+    toggleEmptyState();
+  });
+
+  observer.observe(document.getElementById("activityTable"), { childList: true });
+});
+
+/* ========= 2️⃣ EMPTY STATE ========= */
+function toggleEmptyState() {
+  const table = document.getElementById("activityTable");
+  const empty = document.getElementById("emptyState");
+  empty.classList.toggle("hidden", table.children.length > 0);
+}
+
+/* ========= 3️⃣ PAGINATION ========= */
+const PAGE_SIZE = 5;
+let currentPage = 1;
+
+function paginateActivities() {
+  const rows = [...document.querySelectorAll("#activityTable tr")];
+  const totalPages = Math.ceil(rows.length / PAGE_SIZE);
+  const pag = document.getElementById("pagination");
+
+  rows.forEach((row, i) => {
+    row.style.display =
+      i >= (currentPage - 1) * PAGE_SIZE && i < currentPage * PAGE_SIZE
+        ? ""
+        : "none";
+  });
+
+  pag.innerHTML = "";
+  for (let i = 1; i <= totalPages; i++) {
+    pag.innerHTML += `
+      <button
+        onclick="goPage(${i})"
+        class="px-3 py-1 border rounded ${i === currentPage ? 'bg-indigo-600 text-white' : ''}">
+        ${i}
+      </button>`;
+  }
+}
+
+function goPage(p) {
+  currentPage = p;
+  paginateActivities();
+}
+
+setInterval(paginateActivities, 500);
+
+/* ========= 4️⃣ EXPORT CSV ========= */
+function exportActivities() {
+  const activities = Storage.getActivities?.() || [];
+  if (!activities.length) return alert("No activities to export");
+
+  const csv = [
+    ["Lead","Type","Note","Next Follow-Up","Date"],
+    ...activities.map(a => [
+      a.leadId, a.type, a.note, a.nextFollowUp, a.createdAt
+    ])
+  ].map(r => r.join(",")).join("\n");
+
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "activities.csv";
+  a.click();
+}
+</script>
+
+</body>
+</html>

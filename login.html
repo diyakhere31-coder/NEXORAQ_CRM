@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NEXORAQ | Login</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-indigo-600 to-purple-700 flex items-center justify-center">
+
+  <!-- ===== LOGIN CARD ===== -->
+  <div class="bg-white w-full max-w-md rounded-xl shadow-2xl p-8">
+
+    <!-- BRAND -->
+    <div class="text-center mb-8">
+      <h2 class="text-3xl font-bold text-indigo-600">NEXORAQ</h2>
+      <p class="text-gray-500 text-sm mt-1">
+        Lead intelligence. Relationship clarity.
+      </p>
+    </div>
+
+    <!-- FORM -->
+    <form id="loginForm" class="space-y-5">
+
+      <!-- EMAIL -->
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">
+          Email
+        </label>
+        <input
+          type="email"
+          id="email"
+          placeholder="you@example.com"
+          required
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
+
+      <!-- PASSWORD -->
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">
+          Password
+        </label>
+        <input
+          type="password"
+          id="password"
+          placeholder="••••••••"
+          required
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
+
+      <!-- ERROR MESSAGE -->
+      <p
+        id="errorMsg"
+        class="text-sm text-red-600 text-center min-h-[1.25rem]"
+      ></p>
+
+      <!-- SUBMIT -->
+      <button
+        type="submit"
+        class="w-full py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition"
+      >
+        Login
+      </button>
+
+    </form>
+
+    <!-- FOOTER -->
+    <p class="text-xs text-center text-gray-400 mt-6">
+      © 2026 NEXORAQ CRM
+    </p>
+
+  </div>
+
+  <!-- ===== LOGIC FILES (UNCHANGED) ===== -->
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/auth.js"></script>
+
+</body>
+</html>
