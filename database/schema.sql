@@ -1,0 +1,42 @@
+CREATE DATABASE IF NOT EXISTS nexoraq_crm
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE nexoraq_crm;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(50) NOT NULL DEFAULT 'admin',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS leads (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  phone VARCHAR(40) NULL,
+  status ENUM('New','Contacted','Qualified','Proposal','Converted','Lost') NOT NULL DEFAULT 'New',
+  owner_id INT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_leads_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS activities (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  lead_id INT UNSIGNED NOT NULL,
+  type ENUM('Call','Email','Meeting') NOT NULL,
+  note TEXT NULL,
+  next_follow_up DATE NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_activities_lead FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+);
+
+INSERT INTO users (name, email, password_hash, role)
+SELECT 'Admin', 'admin@nexoraq.com', '$2y$10$ZocinLs/Hs8aSN4C1AbQ9OTfTYAYxF7RKgO2IDXN2RRlCda1Ptu4m', 'admin'
+WHERE NOT EXISTS (
+  SELECT 1 FROM users WHERE email = 'admin@nexoraq.com'
+);
