@@ -61,50 +61,242 @@ $activePage = 'activities';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="panel">
-  <div class="panel-header">
-    <h2>Activities</h2>
-    <a class="btn" href="activities.php?<?= h(http_build_query(['search' => $search, 'export' => 'csv'])) ?>">Export CSV</a>
-  </div>
-  <form method="get" class="searchbar">
-    <input name="search" value="<?= h($search) ?>" placeholder="Search by lead or note...">
-    <button class="btn secondary" type="submit">Search</button>
-  </form>
-</section>
+<div class="container-fluid">
 
-<section class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>Lead</th>
-        <th>Type</th>
-        <th>Note</th>
-        <th>Next Follow-Up</th>
-        <th>Date</th>
-      </tr>
-    </thead>
-    <tbody>
-      <?php if (!$activities): ?>
-        <tr><td colspan="5" class="empty">No activities found.</td></tr>
-      <?php endif; ?>
-      <?php foreach ($activities as $activity): ?>
-        <tr>
-          <td><?= h($activity['lead_name']) ?></td>
-          <td><span class="status"><?= h($activity['type']) ?></span></td>
-          <td><?= h($activity['note']) ?></td>
-          <td><?= h($activity['next_follow_up'] ?: '-') ?></td>
-          <td><?= h(date('M d, Y', strtotime($activity['created_at']))) ?></td>
-        </tr>
-      <?php endforeach; ?>
-    </tbody>
-  </table>
-</section>
+    <!-- Header Card -->
 
-<nav class="pagination">
-  <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-    <?php $query = http_build_query(['search' => $search, 'page' => $i]); ?>
-    <?= $i === $page ? '<span class="current">' . $i . '</span>' : '<a href="activities.php?' . h($query) . '">' . $i . '</a>' ?>
-  <?php endfor; ?>
-</nav>
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+                <h3 class="mb-3 mb-md-0">
+                    Activity Center
+                </h3>
+
+                <a href="activities.php?<?= h(http_build_query([
+                    'search' => $search,
+                    'export' => 'csv'
+                ])) ?>"
+                   class="btn btn-success">
+
+                    <i class="bi bi-download"></i>
+                    Export CSV
+
+                </a>
+
+            </div>
+
+            <hr>
+
+            <form method="get">
+
+                <div class="row g-2">
+
+                    <div class="col-md-10">
+
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Search lead name or activity note..."
+                            value="<?= h($search) ?>">
+
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+
+                        <button class="btn btn-primary">
+
+                            <i class="bi bi-search"></i>
+                            Search
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Activities Table -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white">
+
+            <h5 class="mb-0">
+
+                Recent Activities
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <?php if(!$activities): ?>
+
+                <div class="alert alert-info mb-0">
+
+                    No activities found.
+
+                </div>
+
+            <?php else: ?>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th>Lead</th>
+
+                                <th>Activity Type</th>
+
+                                <th>Note</th>
+
+                                <th>Next Follow-Up</th>
+
+                                <th>Created Date</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <?php foreach($activities as $activity): ?>
+
+                                <tr>
+
+                                    <td>
+
+                                        <strong>
+
+                                            <?= h($activity['lead_name']) ?>
+
+                                        </strong>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?php
+
+                                        $badge = 'bg-primary';
+
+                                        if ($activity['type'] === 'Call')
+                                            $badge = 'bg-success';
+
+                                        elseif ($activity['type'] === 'Email')
+                                            $badge = 'bg-warning text-dark';
+
+                                        elseif ($activity['type'] === 'Meeting')
+                                            $badge = 'bg-info text-dark';
+
+                                        ?>
+
+                                        <span class="badge <?= $badge ?>">
+
+                                            <?= h($activity['type']) ?>
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?= h($activity['note']) ?>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?=
+                                        $activity['next_follow_up']
+                                        ? date(
+                                            'd M Y',
+                                            strtotime(
+                                                $activity['next_follow_up']
+                                            )
+                                          )
+                                        : '-'
+                                        ?>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?= date(
+                                            'd M Y',
+                                            strtotime(
+                                                $activity['created_at']
+                                            )
+                                        ) ?>
+
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            <?php endif; ?>
+
+        </div>
+
+    </div>
+
+    <!-- Pagination -->
+
+    <div class="d-flex justify-content-center mt-4">
+
+        <nav>
+
+            <ul class="pagination">
+
+                <?php for($i=1; $i <= $totalPages; $i++): ?>
+
+                    <?php
+                    $query = http_build_query([
+                        'search' => $search,
+                        'page' => $i
+                    ]);
+                    ?>
+
+                    <li class="page-item <?= ($page == $i ? 'active' : '') ?>">
+
+                        <a class="page-link"
+                           href="activities.php?<?= h($query) ?>">
+
+                            <?= $i ?>
+
+                        </a>
+
+                    </li>
+
+                <?php endfor; ?>
+
+            </ul>
+
+        </nav>
+
+    </div>
+
+</div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

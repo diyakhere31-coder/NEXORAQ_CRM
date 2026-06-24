@@ -32,73 +32,311 @@ $activePage = 'reports';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="metrics">
-  <article class="metric">
-    <span class="muted">Total Leads</span>
-    <strong><?= $total ?></strong>
-  </article>
-  <article class="metric">
-    <span class="muted">Converted</span>
-    <strong><?= $converted ?></strong>
-  </article>
-  <article class="metric">
-    <span class="muted">Lost</span>
-    <strong><?= $lost ?></strong>
-  </article>
-  <article class="metric">
-    <span class="muted">Conversion Rate</span>
-    <strong><?= $conversionRate ?>%</strong>
-  </article>
-</section>
+<div class="container-fluid">
 
-<section class="panel">
-  <div class="panel-header">
-    <h2>Lead Status Summary</h2>
-    <a class="btn" href="reports.php?export=csv">Export CSV</a>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Status</th>
-        <th>Count</th>
-        <th>Overview</th>
-      </tr>
-    </thead>
-    <tbody>
-      <?php foreach ($statusCounts as $status => $count): ?>
-        <?php $width = $total > 0 ? max(4, (int) round(($count / $total) * 100)) : 4; ?>
-        <tr>
-          <td><span class="status <?= h($status) ?>"><?= h($status) ?></span></td>
-          <td><?= $count ?></td>
-          <td><div class="bar" style="width: <?= $width ?>%;"></div></td>
-        </tr>
-      <?php endforeach; ?>
-    </tbody>
-  </table>
-</section>
+    <!-- KPI Cards -->
 
-<section class="panel">
-  <h2>Monthly Lead Trend</h2>
-  <?php if (!$monthlyRows): ?>
-    <p class="empty">No monthly lead data available.</p>
-  <?php else: ?>
-    <table>
-      <thead>
-        <tr>
-          <th>Month</th>
-          <th>Leads</th>
-        </tr>
-      </thead>
-      <tbody>
-        <?php foreach ($monthlyRows as $row): ?>
-          <tr>
-            <td><?= h($row['month_name']) ?></td>
-            <td><?= (int) $row['total'] ?></td>
-          </tr>
-        <?php endforeach; ?>
-      </tbody>
-    </table>
-  <?php endif; ?>
-</section>
+    <div class="row mb-4">
+
+        <div class="col-lg-3 col-md-6 mb-3">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+
+                        Total Leads
+
+                    </small>
+
+                    <h2 class="fw-bold text-primary">
+
+                        <?= $total ?>
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+
+                        Converted
+
+                    </small>
+
+                    <h2 class="fw-bold text-success">
+
+                        <?= $converted ?>
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+
+                        Lost
+
+                    </small>
+
+                    <h2 class="fw-bold text-danger">
+
+                        <?= $lost ?>
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+
+                        Conversion Rate
+
+                    </small>
+
+                    <h2 class="fw-bold text-warning">
+
+                        <?= $conversionRate ?>%
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Lead Status -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+            <h4 class="mb-0">
+
+                Lead Status Summary
+
+            </h4>
+
+            <a href="reports.php?export=csv"
+               class="btn btn-primary">
+
+                Export CSV
+
+            </a>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                    <tr>
+
+                        <th>Status</th>
+
+                        <th>Count</th>
+
+                        <th>Progress</th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <?php foreach($statusCounts as $status => $count): ?>
+
+                        <?php
+
+                        $width = $total > 0
+                            ? round(($count/$total)*100)
+                            : 0;
+
+                        ?>
+
+                        <tr>
+
+                            <td>
+
+                                <?php
+
+                                $badge = "secondary";
+
+                                if($status=="Converted")
+                                    $badge="success";
+
+                                elseif($status=="Lost")
+                                    $badge="danger";
+
+                                elseif($status=="Contacted")
+                                    $badge="warning";
+
+                                ?>
+
+                                <span class="badge bg-<?= $badge ?>">
+
+                                    <?= h($status) ?>
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <strong>
+
+                                    <?= $count ?>
+
+                                </strong>
+
+                            </td>
+
+                            <td width="50%">
+
+                                <div class="progress">
+
+                                    <div
+                                    class="progress-bar"
+                                    style="width:<?= $width ?>%">
+
+                                        <?= $width ?>%
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Monthly Trend -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white">
+
+            <h4 class="mb-0">
+
+                Monthly Lead Trend
+
+            </h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <?php if(!$monthlyRows): ?>
+
+                <div class="alert alert-info">
+
+                    No monthly lead data available.
+
+                </div>
+
+            <?php else: ?>
+
+            <div class="table-responsive">
+
+                <table class="table table-striped">
+
+                    <thead class="table-light">
+
+                    <tr>
+
+                        <th>Month</th>
+
+                        <th>Total Leads</th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <?php foreach($monthlyRows as $row): ?>
+
+                        <tr>
+
+                            <td>
+
+                                <?= h($row['month_name']) ?>
+
+                            </td>
+
+                            <td>
+
+                                <span class="badge bg-primary">
+
+                                    <?= $row['total'] ?>
+
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <?php endif; ?>
+
+        </div>
+
+    </div>
+
+</div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
+

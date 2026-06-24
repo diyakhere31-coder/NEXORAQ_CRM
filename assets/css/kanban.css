@@ -1,0 +1,34 @@
+.lead-card{
+    cursor:grab;
+    transition:.3s;
+}
+
+.lead-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 10px 25px rgba(0,0,0,.12);
+}
+
+.lead-list::-webkit-scrollbar{
+    width:8px;
+}
+
+.lead-list::-webkit-scrollbar-thumb{
+    background:#d1d5db;
+    border-radius:20px;
+}
+
+.card-header{
+    border-radius:1rem 1rem 0 0 !important;
+}
+
+.badge{
+    font-size:11px;
+}
+
+.lead-list{
+    background:#f8fafc;
+}
+
+.sortable-ghost{
+    opacity:.4;
+}

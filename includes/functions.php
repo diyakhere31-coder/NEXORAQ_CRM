@@ -89,3 +89,25 @@ function active_class(string $current, string $page): string
 {
     return $current === $page ? ' active' : '';
 }
+
+// CREATE NOTIFICATION FUNCTION
+function create_notification(
+    $user_id,
+    $title,
+    $message,
+    $type = 'info'
+) {
+
+    $stmt = db()->prepare(
+        "INSERT INTO notifications
+        (user_id, title, message, type)
+        VALUES (?, ?, ?, ?)"
+    );
+
+    $stmt->execute([
+        $user_id,
+        $title,
+        $message,
+        $type
+    ]);
+}

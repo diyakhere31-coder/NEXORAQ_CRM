@@ -8,7 +8,7 @@ Setup:
 3. Run the project through a PHP server, for example:
    `php -S localhost:8000`
 4. Open `http://localhost:8000`.
-5. alternate link `http://localhost/nexoraq-crm/login.php`
+5. alternate link `http://localhost/nexoraq/`
 
 Default Login:
 Email: admin@nexoraq.com
