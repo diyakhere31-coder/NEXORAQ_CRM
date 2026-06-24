@@ -1,25 +1,24 @@
 <?php
 declare(strict_types=1);
 
-const DB_HOST = '127.0.0.1';
-const DB_NAME = 'nexoraq_crm';
-const DB_USER = 'root';
-const DB_PASS = '';
+$env = parse_ini_file(__DIR__ . '/../.env');
 
 function db(): PDO
 {
     static $pdo = null;
 
+    global $env;
+
     if ($pdo instanceof PDO) {
         return $pdo;
     }
 
-    $host = getenv('DB_HOST') ?: DB_HOST;
-    $name = getenv('DB_NAME') ?: DB_NAME;
-    $user = getenv('DB_USER') ?: DB_USER;
-    $pass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : DB_PASS;
+    $host = $env['DB_HOST'];
+    $name = $env['DB_NAME'];
+    $user = $env['DB_USER'];
+    $pass = $env['DB_PASS'];
 
-    $dsn = "mysql:host={$host};dbname={$name};charset=utf8mb4";
+    $dsn = "mysql:host=$host;dbname=$name;charset=utf8mb4";
 
     $pdo = new PDO($dsn, $user, $pass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

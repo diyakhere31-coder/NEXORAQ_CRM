@@ -1,0 +1,33 @@
+# Environment file (MOST IMPORTANT)
+.env
+
+# Composer dependencies (agar use ho raha ho)
+vendor/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Cache / temp
+cache/
+tmp/
+temp/
+
+# Uploads (agar sensitive ya dynamic files hain)
+uploads/
+storage/
+
+# PHPUnit / testing
+phpunit.result.cache
+
+# Node (agar frontend bhi hai)
+node_modules/
+npm-debug.log
